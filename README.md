@@ -4,12 +4,17 @@
 
 A Java web service for managing students, teachers, courses, enrollments and marks. Servlets on Apache Tomcat answer HTTP requests with JSON, and the data is stored in PostgreSQL through JDBC. It uses no frameworks: even the JSON reader and writer are plain Java.
 
+![Overview page with the student ranking and places in courses](docs/overview.png)
+
+*The screenshot uses sample data.*
+
 ## Features
 
+- Manage everything on a web page that also works on phones, or through the JSON API
 - Create, view, update and delete students, teachers, courses and marks
 - Enroll students in courses with a limited number of places
 - Calculate weighted averages: homework counts once, a test twice and an exam three times
-- Print a student's report card and a ranking of all students
+- Show a student's report card and a ranking of all students
 - Check every request and explain what to correct, with a suitable HTTP status
 - Save all changes of a request together, or none of them if something fails
 - Keep all data in PostgreSQL between runs
@@ -65,7 +70,7 @@ The [Postman collection](postman/School.postman_collection.json) contains ready 
 
 ```mermaid
 flowchart LR
-    Client[Postman or browser] --> Filters[Filters] --> Servlet --> Service
+    Client[Web page or Postman] --> Filters[Filters] --> Servlet --> Service
     Service --> Repository([Repository interface]) --> Jdbc[JdbcRepository] --> Postgres[(PostgreSQL)]
 ```
 
@@ -81,7 +86,7 @@ src/main/java/school/
   validation/     input limits shared by the web and the console
   data/           sample data generator
   exceptions/     errors shown to the user
-src/main/webapp/
+src/main/webapp/  web page in plain HTML, CSS and JavaScript
   WEB-INF/web.xml addresses of the servlets
 ```
 
