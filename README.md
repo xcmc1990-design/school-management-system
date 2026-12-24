@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/xcmc1990-design/school-management-system/actions/workflows/tests.yml/badge.svg)](https://github.com/xcmc1990-design/school-management-system/actions/workflows/tests.yml)
 
-A Java console application for managing students, teachers, courses, enrollments and marks. It is built in layers (Controller, Service, Repository) and keeps its data in memory.
+A Java console application for managing students, teachers, courses, enrollments and marks. It is built in layers (Controller, Service, Repository) and stores its data in PostgreSQL through JDBC. It can also run without a database, with data kept in memory.
 
 ## Features
 
@@ -11,6 +11,7 @@ A Java console application for managing students, teachers, courses, enrollments
 - Calculate weighted averages: homework counts once, a test twice and an exam three times
 - Print a student's report card and a ranking of all students
 - Check every input and explain what to correct
+- Keep all data in PostgreSQL between runs
 - Start with generated sample data, so everything can be tried at once
 
 ## Example
@@ -42,13 +43,16 @@ Student ranking
 
 ```mermaid
 flowchart LR
-    Menu[Console menu] --> Controller --> Service --> Repository --> Memory[(ArrayList)]
+    Menu[Console menu] --> Controller --> Service --> Repository([Repository interface])
+    Repository --> Jdbc[JdbcRepository] --> Postgres[(PostgreSQL)]
+    Repository --> InMemory[InMemoryRepository] --> Memory[(ArrayList)]
 ```
 
 ```text
 src/main/java/school/
   models/         entities, with Person as the parent of Student and Teacher
   repositories/   storage interface and its in-memory implementation
+  jdbc/           PostgreSQL implementation of the same interface
   services/       school rules and calculations
   controllers/    console actions for each entity
   console/        menus and input checks
@@ -62,20 +66,58 @@ How the design follows SOLID:
 - **Open/closed:** a new kind of person extends `Person` without changing existing classes.
 - **Liskov substitution:** `Student` and `Teacher` describe themselves, so no type checks are needed.
 - **Interface segregation:** `Repository` and `CrudController` are small and separate.
-- **Dependency inversion:** services depend on the `Repository` interface, so a database can replace the in-memory storage.
+- **Dependency inversion:** services depend on the `Repository` interface, so PostgreSQL replaced the in-memory storage without changing the school rules.
+
+## Database
+
+```mermaid
+erDiagram
+    TEACHERS ||--o{ COURSES : teaches
+    STUDENTS ||--o{ ENROLLMENTS : has
+    COURSES ||--o{ ENROLLMENTS : has
+    ENROLLMENTS ||--o{ MARKS : receives
+```
+
+The tables are described in [`schema.sql`](src/main/resources/schema.sql). The program creates them at the first start. All queries use `PreparedStatement`, so text typed by the user is never executed as SQL.
 
 ## Run locally
 
-You need JDK 17 or newer and Maven.
+You need JDK 17 or newer, Maven and PostgreSQL.
+
+1. Create an empty database:
+
+   ```sql
+   CREATE DATABASE school;
+   ```
+
+2. Get the project:
+
+   ```bash
+   git clone https://github.com/xcmc1990-design/school-management-system.git
+   cd school-management-system
+   ```
+
+3. Copy `db.properties.example` to `db.properties` and enter your PostgreSQL password. Git ignores this file.
+
+4. Build and start:
+
+   ```bash
+   mvn package
+   java -jar target/school-management-system.jar
+   ```
+
+To try the program without a database:
 
 ```bash
-git clone https://github.com/xcmc1990-design/school-management-system.git
-cd school-management-system
-mvn package
-java -jar target/school-management-system.jar
+java -jar target/school-management-system.jar --memory
 ```
 
 In IntelliJ IDEA, open the folder and run `src/main/java/school/Main.java`.
+
+## Versions
+
+- [`ver-console`](https://github.com/xcmc1990-design/school-management-system/tree/ver-console): data in memory only
+- [`ver-jdbc`](https://github.com/xcmc1990-design/school-management-system/tree/ver-jdbc): data in PostgreSQL
 
 ## Tests
 
@@ -84,6 +126,8 @@ mvn test
 ```
 
 The tests cover the school rules, the calculations and full runs of the console menu.
+
+The PostgreSQL tests run only when `TEST_DB_URL`, `TEST_DB_USER` and `TEST_DB_PASSWORD` are set. They clear all tables, so use a separate database for them. GitHub Actions runs every test with a real PostgreSQL server.
 
 ## Author
 

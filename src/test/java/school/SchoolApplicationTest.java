@@ -10,6 +10,7 @@ import java.util.Scanner;
 import org.junit.jupiter.api.Test;
 
 import school.console.ConsoleIO;
+import school.repositories.Storage;
 
 /** Runs the whole application with typed input. */
 class SchoolApplicationTest {
@@ -17,7 +18,8 @@ class SchoolApplicationTest {
     private String run(String... lines) {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         PrintStream out = new PrintStream(output, true, StandardCharsets.UTF_8);
-        new SchoolApplication(new ConsoleIO(new Scanner(String.join("\n", lines)), out)).run();
+        ConsoleIO io = new ConsoleIO(new Scanner(String.join("\n", lines)), out);
+        new SchoolApplication(io, Storage.inMemory()).run();
         return output.toString(StandardCharsets.UTF_8);
     }
 

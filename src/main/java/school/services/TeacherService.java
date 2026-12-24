@@ -34,6 +34,7 @@ public class TeacherService {
         teacher.setFirstName(firstName);
         teacher.setLastName(lastName);
         teacher.setSubject(subject);
+        teachers.update(teacher);
         return teacher;
     }
 

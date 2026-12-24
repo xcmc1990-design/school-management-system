@@ -34,7 +34,7 @@ public class TeacherController implements CrudController {
     public void update() {
         Teacher teacher = service.getById(io.readId("Teacher"));
         io.print("Editing " + teacher);
-        service.update(teacher.getId(), io.readName("First name"), io.readName("Last name"),
+        teacher = service.update(teacher.getId(), io.readName("First name"), io.readName("Last name"),
                 io.readText("Subject"));
         io.print("Teacher updated: " + teacher);
     }

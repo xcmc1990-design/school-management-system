@@ -3,6 +3,9 @@ target/
 out/
 *.class
 
+# Database password
+db.properties
+
 # Editors and OS
 .idea/
 *.iml
