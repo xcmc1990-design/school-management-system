@@ -25,6 +25,9 @@ created_id() {
     grep -oE '"id": [0-9]+' "$body" | head -1 | grep -oE '[0-9]+'
 }
 
+check GET / 200 'School Management System'
+check GET /js/app.js 200 'request('
+check GET /css/style.css 200 '.sidebar'
 check GET /students 200 '"firstName"'
 check GET /reports/ranking 200 '"average"'
 
