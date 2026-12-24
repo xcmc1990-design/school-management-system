@@ -1,7 +1,8 @@
 package school.jdbc;
 
 import java.io.IOException;
-import java.io.Reader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,21 +12,22 @@ import java.util.Properties;
 public record DatabaseConfig(String url, String user, String password) {
 
     public static DatabaseConfig load(Path file) throws IOException {
-        Properties properties = new Properties();
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            properties.load(reader);
+        try (InputStream input = Files.newInputStream(file)) {
+            return load(input);
         }
-        return new DatabaseConfig(
-                require(properties, "db.url", file),
-                require(properties, "db.user", file),
-                require(properties, "db.password", file));
     }
 
-    private static String require(Properties properties, String key, Path file)
-            throws IOException {
+    public static DatabaseConfig load(InputStream input) throws IOException {
+        Properties properties = new Properties();
+        properties.load(new InputStreamReader(input, StandardCharsets.UTF_8));
+        return new DatabaseConfig(require(properties, "db.url"),
+                require(properties, "db.user"), require(properties, "db.password"));
+    }
+
+    private static String require(Properties properties, String key) throws IOException {
         String value = properties.getProperty(key);
         if (value == null || value.isBlank()) {
-            throw new IOException(key + " is missing in " + file);
+            throw new IOException(key + " is missing in db.properties");
         }
         return value.trim();
     }

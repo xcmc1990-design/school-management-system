@@ -5,11 +5,9 @@ import school.models.Course;
 import school.services.CourseService;
 import school.services.EnrollmentService;
 import school.services.TeacherService;
+import school.validation.InputRules;
 
 public class CourseController implements CrudController {
-    private static final int MIN_CAPACITY = 1;
-    private static final int MAX_CAPACITY = 100;
-
     private final CourseService service;
     private final TeacherService teacherService;
     private final EnrollmentService enrollmentService;
@@ -54,7 +52,8 @@ public class CourseController implements CrudController {
     }
 
     private int readCapacity() {
-        return io.readInt("Capacity", MIN_CAPACITY, MAX_CAPACITY);
+        return io.readInt("Capacity",
+                InputRules.MIN_CAPACITY, InputRules.MAX_CAPACITY);
     }
 
     private String describe(Course course) {

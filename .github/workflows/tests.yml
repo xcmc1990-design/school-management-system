@@ -23,17 +23,29 @@ jobs:
       TEST_DB_USER: postgres
       TEST_DB_PASSWORD: ci-only
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
           cache: maven
       - name: Test and package
         run: mvn --batch-mode package
-      - name: Start the packaged program with PostgreSQL
+      - name: Prepare an empty database for Tomcat
+        run: >-
+          psql "postgresql://postgres:ci-only@localhost:5432/school_test"
+          -c 'CREATE DATABASE school'
+      - name: Start Tomcat 9
         run: |
-          printf 'db.url=%s\ndb.user=%s\ndb.password=%s\n' "$TEST_DB_URL" "$TEST_DB_USER" "$TEST_DB_PASSWORD" > db.properties
-          printf '6\n2\n0\n0\n' | java -jar target/school-management-system.jar | tee output.txt
-          grep -q 'Connected to PostgreSQL.' output.txt
-          grep -q 'Goodbye!' output.txt
+          docker run -d --name tomcat --network host \
+            -v "$PWD/target/school.war:/usr/local/tomcat/webapps/school.war:ro" \
+            -e DB_URL=jdbc:postgresql://localhost:5432/school \
+            -e DB_USER=postgres -e DB_PASSWORD=ci-only \
+            tomcat:9-jdk17
+          curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors \
+            --output /dev/null http://localhost:8080/school/students
+      - name: Check the API
+        run: bash src/test/api/check.sh http://localhost:8080/school
+      - name: Show the Tomcat log
+        if: failure()
+        run: docker logs tomcat

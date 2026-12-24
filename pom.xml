@@ -6,23 +6,33 @@
 
     <groupId>school</groupId>
     <artifactId>school-management-system</artifactId>
-    <version>2.0.0</version>
-    <packaging>jar</packaging>
+    <version>3.0.0</version>
+    <!-- war = web application archive, the file that Tomcat runs -->
+    <packaging>war</packaging>
 
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <servlet.version>4.0.1</servlet.version>
         <postgresql.version>42.7.7</postgresql.version>
         <junit.version>5.11.4</junit.version>
     </properties>
 
     <dependencies>
+        <!-- provided = Tomcat already has this library -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>${servlet.version}</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
             <scope>runtime</scope>
         </dependency>
+        <!-- test = used only by the tests, not packed into the war -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -32,7 +42,8 @@
     </dependencies>
 
     <build>
-        <finalName>school-management-system</finalName>
+        <!-- school.war gives the address http://localhost:8080/school -->
+        <finalName>school</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -46,36 +57,20 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <version>3.4.2</version>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.4.0</version>
                 <configuration>
-                    <archive>
-                        <manifest>
-                            <addClasspath>true</addClasspath>
-                            <classpathPrefix>lib/</classpathPrefix>
-                            <mainClass>school.Main</mainClass>
-                        </manifest>
-                    </archive>
+                    <webResources>
+                        <!-- Packs your own db.properties. Browsers cannot open files in WEB-INF. -->
+                        <resource>
+                            <directory>${project.basedir}</directory>
+                            <includes>
+                                <include>db.properties</include>
+                            </includes>
+                            <targetPath>WEB-INF</targetPath>
+                        </resource>
+                    </webResources>
                 </configuration>
-            </plugin>
-            <!-- Puts the PostgreSQL driver next to the jar, in target/lib -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <version>3.8.1</version>
-                <executions>
-                    <execution>
-                        <id>copy-driver</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>copy-dependencies</goal>
-                        </goals>
-                        <configuration>
-                            <includeScope>runtime</includeScope>
-                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>

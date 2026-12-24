@@ -18,7 +18,7 @@ import school.repositories.Repository;
  * The SQL is the same for every table. Subclasses only translate between a row and an object.
  */
 public abstract class JdbcRepository<T extends Identifiable> implements Repository<T> {
-    private final Database database;
+    private final ConnectionSource connections;
     private final String insertSql;
     private final String updateSql;
     private final String selectAllSql;
@@ -27,8 +27,8 @@ public abstract class JdbcRepository<T extends Identifiable> implements Reposito
     private final int columnCount;
 
     /** Table and column names come from the code, never from user input. */
-    protected JdbcRepository(Database database, String table, List<String> columns) {
-        this.database = database;
+    protected JdbcRepository(ConnectionSource connections, String table, List<String> columns) {
+        this.connections = connections;
         this.columnCount = columns.size();
         String placeholders = String.join(", ", Collections.nCopies(columnCount, "?"));
         insertSql = "INSERT INTO " + table + " (" + String.join(", ", columns)
@@ -48,7 +48,7 @@ public abstract class JdbcRepository<T extends Identifiable> implements Reposito
 
     @Override
     public T add(T entity) {
-        try (PreparedStatement statement = database.getConnection()
+        try (PreparedStatement statement = connections.getConnection()
                 .prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
             setValues(statement, entity);
             statement.executeUpdate();
@@ -64,7 +64,7 @@ public abstract class JdbcRepository<T extends Identifiable> implements Reposito
 
     @Override
     public void update(T entity) {
-        try (PreparedStatement statement = database.getConnection().prepareStatement(updateSql)) {
+        try (PreparedStatement statement = connections.getConnection().prepareStatement(updateSql)) {
             setValues(statement, entity);
             statement.setInt(columnCount + 1, entity.getId());
             statement.executeUpdate();
@@ -76,7 +76,7 @@ public abstract class JdbcRepository<T extends Identifiable> implements Reposito
     @Override
     public Optional<T> findById(int id) {
         try (PreparedStatement statement =
-                     database.getConnection().prepareStatement(selectByIdSql)) {
+                     connections.getConnection().prepareStatement(selectByIdSql)) {
             statement.setInt(1, id);
             try (ResultSet row = statement.executeQuery()) {
                 return row.next() ? Optional.of(read(row)) : Optional.empty();
@@ -89,7 +89,7 @@ public abstract class JdbcRepository<T extends Identifiable> implements Reposito
     @Override
     public List<T> findAll() {
         try (PreparedStatement statement =
-                     database.getConnection().prepareStatement(selectAllSql);
+                     connections.getConnection().prepareStatement(selectAllSql);
              ResultSet row = statement.executeQuery()) {
             List<T> entities = new ArrayList<>();
             while (row.next()) {
@@ -103,7 +103,7 @@ public abstract class JdbcRepository<T extends Identifiable> implements Reposito
 
     @Override
     public boolean deleteById(int id) {
-        try (PreparedStatement statement = database.getConnection().prepareStatement(deleteSql)) {
+        try (PreparedStatement statement = connections.getConnection().prepareStatement(deleteSql)) {
             statement.setInt(1, id);
             return statement.executeUpdate() > 0;
         } catch (SQLException exception) {

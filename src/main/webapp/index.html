@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>School Management System</title>
+  <style>
+    body { max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1c2430; font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+    h1 { font-size: 28px; line-height: 1.2; }
+    h2 { font-size: 20px; margin-top: 32px; }
+    ul { padding-left: 20px; }
+    li { margin: 6px 0; }
+    a { color: #14539a; }
+    code { font-family: Consolas, monospace; }
+    pre { padding: 16px; background: #f1f4f8; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>School Management System</h1>
+  <p>The server is running. Open an address below to see its JSON answer.</p>
+  <ul>
+      <li><a href="students"><code>GET /students</code></a> All students</li>
+      <li><a href="students/1"><code>GET /students/1</code></a> One student</li>
+      <li><a href="teachers"><code>GET /teachers</code></a> All teachers</li>
+      <li><a href="courses"><code>GET /courses</code></a> All courses with free places</li>
+      <li><a href="enrollments"><code>GET /enrollments</code></a> All enrollments</li>
+      <li><a href="marks"><code>GET /marks</code></a> All marks</li>
+      <li><a href="reports/ranking"><code>GET /reports/ranking</code></a> Student ranking</li>
+      <li><a href="reports/students/1"><code>GET /reports/students/1</code></a> Report card of one student</li>
+  </ul>
+  <h2>Change data</h2>
+  <p>Use Postman to send <code>POST</code>, <code>PUT</code> and <code>DELETE</code> requests. For example, create a student:</p>
+  <pre><code>POST /students
+Content-Type: application/json
+
+{"firstName": "Asha", "lastName": "Nur", "gradeLevel": 10}</code></pre>
+</body>
+</html>

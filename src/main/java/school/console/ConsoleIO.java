@@ -5,10 +5,10 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
+import school.validation.InputRules;
+
 /** Reads validated input and prints text. Repeats a question until the answer is valid. */
 public class ConsoleIO {
-    private static final int MAX_TEXT_LENGTH = 50;
-
     private final Scanner scanner;
     private final PrintStream out;
 
@@ -30,24 +30,23 @@ public class ConsoleIO {
         items.forEach(item -> out.println("  " + item));
     }
 
-    /** Letters, spaces, hyphens and apostrophes only. */
     public String readName(String prompt) {
         while (true) {
             String value = readLine(prompt + " (letters only): ");
-            if (value.length() <= MAX_TEXT_LENGTH && value.matches("\\p{L}[\\p{L} '\\-]*")) {
+            if (InputRules.isName(value)) {
                 return value;
             }
-            out.println("Please use letters only, up to " + MAX_TEXT_LENGTH + " characters.");
+            out.println("Please use letters only, up to " + InputRules.MAX_TEXT_LENGTH + " characters.");
         }
     }
 
     public String readText(String prompt) {
         while (true) {
             String value = readLine(prompt + ": ");
-            if (!value.isEmpty() && value.length() <= MAX_TEXT_LENGTH) {
+            if (InputRules.isText(value)) {
                 return value;
             }
-            out.println("Please enter 1 to " + MAX_TEXT_LENGTH + " characters.");
+            out.println("Please enter 1 to " + InputRules.MAX_TEXT_LENGTH + " characters.");
         }
     }
 

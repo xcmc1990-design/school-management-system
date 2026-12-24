@@ -7,12 +7,12 @@ public final class JdbcStorage {
     private JdbcStorage() {
     }
 
-    public static Storage create(Database database) {
+    public static Storage create(ConnectionSource connections) {
         return new Storage(
-                new StudentJdbcRepository(database),
-                new TeacherJdbcRepository(database),
-                new CourseJdbcRepository(database),
-                new EnrollmentJdbcRepository(database),
-                new MarkJdbcRepository(database));
+                new StudentJdbcRepository(connections),
+                new TeacherJdbcRepository(connections),
+                new CourseJdbcRepository(connections),
+                new EnrollmentJdbcRepository(connections),
+                new MarkJdbcRepository(connections));
     }
 }
