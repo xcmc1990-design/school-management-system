@@ -3,11 +3,9 @@ package school.controllers;
 import school.console.ConsoleIO;
 import school.models.Student;
 import school.services.StudentService;
+import school.validation.InputRules;
 
 public class StudentController implements CrudController {
-    private static final int MIN_GRADE_LEVEL = 1;
-    private static final int MAX_GRADE_LEVEL = 12;
-
     private final StudentService service;
     private final ConsoleIO io;
 
@@ -49,6 +47,7 @@ public class StudentController implements CrudController {
     }
 
     private int readGradeLevel() {
-        return io.readInt("Grade level", MIN_GRADE_LEVEL, MAX_GRADE_LEVEL);
+        return io.readInt("Grade level",
+                InputRules.MIN_GRADE_LEVEL, InputRules.MAX_GRADE_LEVEL);
     }
 }

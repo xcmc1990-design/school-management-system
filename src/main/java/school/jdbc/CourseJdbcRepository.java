@@ -9,8 +9,8 @@ import school.models.Course;
 
 public class CourseJdbcRepository extends JdbcRepository<Course> {
 
-    public CourseJdbcRepository(Database database) {
-        super(database, "courses", List.of("title", "teacher_id", "capacity"));
+    public CourseJdbcRepository(ConnectionSource connections) {
+        super(connections, "courses", List.of("title", "teacher_id", "capacity"));
     }
 
     @Override

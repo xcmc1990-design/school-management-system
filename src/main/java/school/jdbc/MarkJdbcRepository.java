@@ -10,8 +10,8 @@ import school.models.Mark;
 
 public class MarkJdbcRepository extends JdbcRepository<Mark> {
 
-    public MarkJdbcRepository(Database database) {
-        super(database, "marks", List.of("enrollment_id", "type", "score"));
+    public MarkJdbcRepository(ConnectionSource connections) {
+        super(connections, "marks", List.of("enrollment_id", "type", "score"));
     }
 
     @Override

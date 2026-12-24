@@ -9,8 +9,8 @@ import school.models.Teacher;
 
 public class TeacherJdbcRepository extends JdbcRepository<Teacher> {
 
-    public TeacherJdbcRepository(Database database) {
-        super(database, "teachers", List.of("first_name", "last_name", "subject"));
+    public TeacherJdbcRepository(ConnectionSource connections) {
+        super(connections, "teachers", List.of("first_name", "last_name", "subject"));
     }
 
     @Override
