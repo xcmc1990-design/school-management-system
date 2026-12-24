@@ -43,6 +43,7 @@ public class CourseService {
         course.setTitle(title);
         course.setTeacherId(teacherId);
         course.setCapacity(capacity);
+        courses.update(course);
         return course;
     }
 

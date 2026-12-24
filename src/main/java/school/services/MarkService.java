@@ -45,6 +45,7 @@ public class MarkService {
         checkScore(score);
         mark.setType(type);
         mark.setScore(score);
+        marks.update(mark);
         return mark;
     }
 

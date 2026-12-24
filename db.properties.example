@@ -1,0 +1,5 @@
+# Copy this file to db.properties and enter your own PostgreSQL password.
+# Never commit db.properties.
+db.url=jdbc:postgresql://localhost:5432/school
+db.user=postgres
+db.password=your-password

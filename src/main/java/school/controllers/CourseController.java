@@ -43,7 +43,7 @@ public class CourseController implements CrudController {
     public void update() {
         Course course = service.getById(io.readId("Course"));
         io.print("Editing " + describe(course));
-        service.update(course.getId(), io.readText("Title"), io.readId("Teacher"), readCapacity());
+        course = service.update(course.getId(), io.readText("Title"), io.readId("Teacher"), readCapacity());
         io.print("Course updated: " + describe(course));
     }
 

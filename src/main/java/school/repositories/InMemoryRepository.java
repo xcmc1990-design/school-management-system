@@ -19,6 +19,11 @@ public class InMemoryRepository<T extends Identifiable> implements Repository<T>
     }
 
     @Override
+    public void update(T entity) {
+        items.replaceAll(item -> item.getId() == entity.getId() ? entity : item);
+    }
+
+    @Override
     public Optional<T> findById(int id) {
         return items.stream().filter(item -> item.getId() == id).findFirst();
     }

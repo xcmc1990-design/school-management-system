@@ -13,13 +13,7 @@ import school.controllers.ReportController;
 import school.controllers.StudentController;
 import school.controllers.TeacherController;
 import school.data.DemoDataGenerator;
-import school.models.Course;
-import school.models.Enrollment;
-import school.models.Mark;
-import school.models.Student;
-import school.models.Teacher;
-import school.repositories.InMemoryRepository;
-import school.repositories.Repository;
+import school.repositories.Storage;
 import school.services.CourseService;
 import school.services.EnrollmentService;
 import school.services.MarkService;
@@ -32,27 +26,26 @@ public class SchoolApplication {
     private final ConsoleIO io;
     private final Menu mainMenu;
 
-    public SchoolApplication(ConsoleIO io) {
+    public SchoolApplication(ConsoleIO io, Storage storage) {
         this.io = io;
 
-        Repository<Student> students = new InMemoryRepository<>();
-        Repository<Teacher> teachers = new InMemoryRepository<>();
-        Repository<Course> courses = new InMemoryRepository<>();
-        Repository<Enrollment> enrollments = new InMemoryRepository<>();
-        Repository<Mark> marks = new InMemoryRepository<>();
-
         EnrollmentService enrollmentService =
-                new EnrollmentService(enrollments, students, courses, marks);
-        StudentService studentService = new StudentService(students, enrollmentService);
-        TeacherService teacherService = new TeacherService(teachers, courses);
+                new EnrollmentService(storage.enrollments(), storage.students(),
+                        storage.courses(), storage.marks());
+        StudentService studentService = new StudentService(storage.students(), enrollmentService);
+        TeacherService teacherService =
+                new TeacherService(storage.teachers(), storage.courses());
         CourseService courseService =
-                new CourseService(courses, teacherService, enrollmentService);
-        MarkService markService = new MarkService(marks, enrollmentService);
+                new CourseService(storage.courses(), teacherService, enrollmentService);
+        MarkService markService = new MarkService(storage.marks(), enrollmentService);
         ReportService reportService = new ReportService(
                 studentService, courseService, enrollmentService, markService);
 
-        new DemoDataGenerator(teacherService, studentService, courseService,
-                enrollmentService, markService).generateDataBase();
+        // A database keeps its data between runs, so sample data is added only once.
+        if (teacherService.getAll().isEmpty() && studentService.getAll().isEmpty()) {
+            new DemoDataGenerator(teacherService, studentService, courseService,
+                    enrollmentService, markService).generateDataBase();
+        }
 
         EnrollmentController enrollmentController = new EnrollmentController(
                 enrollmentService, studentService, courseService, io);

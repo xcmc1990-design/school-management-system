@@ -32,6 +32,7 @@ public class StudentService {
         student.setFirstName(firstName);
         student.setLastName(lastName);
         student.setGradeLevel(gradeLevel);
+        students.update(student);
         return student;
     }
 

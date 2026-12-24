@@ -47,7 +47,7 @@ public class MarkController implements CrudController {
     public void update() {
         Mark mark = service.getById(io.readId("Mark"));
         io.print("Editing " + describe(mark));
-        service.update(mark.getId(), readType(), readScore());
+        mark = service.update(mark.getId(), readType(), readScore());
         io.print("Mark updated: " + describe(mark));
     }
 
